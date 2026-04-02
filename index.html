@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Шифры — age (общий секрет)</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <h1>Шифры</h1>
+        <p class="lede">
+          Шифрование в формате <strong>age</strong> с паролем. Совместимо с
+          <code>age -p</code> в терминале. Всё выполняется в браузере, данные не
+          отправляются на сервер.
+        </p>
+      </header>
+
+      <section class="card passphrase">
+        <label class="label" for="pass">Общий секрет (пароль)</label>
+        <div class="pass-row">
+          <input
+            id="pass"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Вставьте секрет с флешки или введите вручную"
+          />
+          <button type="button" class="btn secondary" id="togglePass" aria-pressed="false">
+            Показать
+          </button>
+        </div>
+        <div class="gen-block">
+          <div class="gen-controls">
+            <label class="gen-label" for="genStrength">Генератор</label>
+            <select id="genStrength" class="gen-select" title="Длина случайных байт (энтропия)">
+              <option value="32">256 бит (32 байта)</option>
+              <option value="44">352 бита (44 байта) — ближайшее к 348 битам</option>
+              <option value="48">384 бита (48 байтов)</option>
+              <option value="64">512 бит (64 байта)</option>
+            </select>
+            <button type="button" class="btn primary" id="btnGenSecret">
+              Сгенерировать секрет
+            </button>
+          </div>
+          <p class="hint gen-hint">
+            Генератор использует <strong>crypto.getRandomValues</strong> (криптостойкий источник
+            случайных чисел в браузере). Строка в формате Base64 — её можно сохранить в файл на
+            флешку и передать собеседнику офлайн. Ровно <strong>348 бит</strong> из целых байтов
+            не получить (348 не делится на 8); ближайшие варианты — <strong>344</strong> или
+            <strong>352</strong> бита (в списке — 352).
+          </p>
+        </div>
+        <p class="hint">
+          Не передавайте пароль через мессенджер. После работы закройте вкладку
+          или очистите поле.
+        </p>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="text">
+          Текст
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="file">
+          Файлы
+        </button>
+      </nav>
+
+      <section class="card panel active" id="panel-text" role="tabpanel">
+        <div class="grid-two">
+          <div class="field">
+            <label class="label" for="plain">Открытый текст</label>
+            <textarea
+              id="plain"
+              rows="10"
+              placeholder="Сообщение… Подойдёт и таблица CSV, вставленная сюда как текст (UTF-8)."
+            ></textarea>
+            <div class="actions">
+              <button type="button" class="btn primary" id="btnEncText">Зашифровать →</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="cipher">Зашифровано (armored), для вставки в чат</label>
+            <textarea id="cipher" rows="10" readonly placeholder="-----BEGIN AGE ENCRYPTED FILE-----…"></textarea>
+            <div class="actions">
+              <button type="button" class="btn secondary" id="copyCipher" disabled>
+                Копировать
+              </button>
+            </div>
+          </div>
+        </div>
+        <hr class="sep" />
+        <div class="field">
+          <label class="label" for="cipherIn">Вставьте зашифрованный блок сюда</label>
+          <textarea id="cipherIn" rows="8" placeholder="-----BEGIN AGE ENCRYPTED FILE-----…"></textarea>
+          <div class="actions">
+            <button type="button" class="btn primary" id="btnDecText">Расшифровать</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="plainOut">Результат</label>
+          <textarea id="plainOut" rows="8" readonly placeholder="Расшифрованный текст появится здесь"></textarea>
+        </div>
+      </section>
+
+      <section class="card panel" id="panel-file" role="tabpanel" hidden>
+        <div class="field">
+          <label class="label">Зашифровать файл</label>
+          <input type="file" id="fileEnc" />
+          <div class="actions">
+            <button type="button" class="btn primary" id="btnEncFile">Скачать .age</button>
+          </div>
+          <p class="hint">
+            Получится файл с расширением <code>.age</code> — его можно отправить как вложение.
+            Любые файлы, в том числе <strong>.csv</strong>, шифруются байт-в-байт: после расшифровки
+            файл совпадает с исходным (кодировка и разделители сохраняются).
+          </p>
+        </div>
+        <hr class="sep" />
+        <div class="field">
+          <label class="label">Расшифровать файл .age</label>
+          <input type="file" id="fileDec" accept=".age,application/octet-stream" />
+          <div class="actions">
+            <button type="button" class="btn primary" id="btnDecFile">Скачать расшифрованный файл</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p id="status" class="status" role="status"></p>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
